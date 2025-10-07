@@ -154,7 +154,7 @@ def main():
     bg_img = pg.image.load("fig/pg_bg.jpg")
     bird = Bird((300, 200))
     bomb = Bomb((255, 0, 0), 10)
-    score = Score((255,0,0),0)
+    score = Score((255,0,0),0)  
     beam = None  # ゲーム初期化時にはビームは存在しない
     clock = pg.time.Clock()
     tmr = 0
@@ -181,9 +181,9 @@ def main():
             if beam is not None:
                 if bird.rct.colliderect(bomb.rct):
                     bird.change_img(8,screen)
-                pg.display.update()
-                time.sleep(1)
-                return
+                # pg.display.update()
+                # time.sleep(1)
+                # return
         if bomb is not None:
             if beam is not None:
                 if beam.rct.colliderect(bomb.rct):
@@ -193,8 +193,10 @@ def main():
                     beam,bomb = None,None
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
-        if beam is not None:
+        if bomb is not None:
             bomb.update(screen)
+        if beam is not None:
+            beam.update(screen)
         
         pg.display.update()
         tmr += 1
