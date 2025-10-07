@@ -106,6 +106,15 @@ class Beam:
          if check_bound(self.rct) == (True, True):
              self.rct.move_ip(self.vx, self.vy)
              screen.blit(self.img, self.rct)    
+class Score:
+    def __init__(self,color:tuple[int,int,int],score):
+        self.fonto = pg.font.SysFont("hgp創英角ﾎﾟｯﾌﾟ体", 30)
+        self.img = self.fonto.render("スコア",score,color)
+        self.rct = self.img.get_rect()
+        self.rct.center = 100,HEIGHT-50
+    def update(self, screen: pg.Surface):
+        self.img = self.fonto.render("スコア",0,(0,0,255))
+        screen.blit(self.img,self.rct)
 
 
 class Bomb:
@@ -113,6 +122,7 @@ class Bomb:
     爆弾に関するクラス
     """
     def __init__(self, color: tuple[int, int, int], rad: int):
+
         """
         引数に基づき爆弾円Surfaceを生成する
         引数1 color：爆弾円の色タプル
@@ -138,13 +148,13 @@ class Bomb:
         self.rct.move_ip(self.vx, self.vy)
         screen.blit(self.img, self.rct)
 
-
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
     bg_img = pg.image.load("fig/pg_bg.jpg")
     bird = Bird((300, 200))
     bomb = Bomb((255, 0, 0), 10)
+    score = Score((255,0,0),0)
     beam = None  # ゲーム初期化時にはビームは存在しない
     clock = pg.time.Clock()
     tmr = 0
