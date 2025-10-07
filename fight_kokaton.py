@@ -174,6 +174,8 @@ def main():
         if bomb is not None:
             if beam is not None:
                 if beam.rct.colliderect(bomb.rct):
+                    bird.change_img(6,screen)
+                    
                     
                     beam,bomb = None,None
                 
