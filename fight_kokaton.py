@@ -107,14 +107,16 @@ class Beam:
              self.rct.move_ip(self.vx, self.vy)
              screen.blit(self.img, self.rct)    
 class Score:
-    def __init__(self,color:tuple[int,int,int],score):
+    def __init__(self,color:tuple[int,int,int]):
         self.fonto = pg.font.SysFont("hgp創英角ﾎﾟｯﾌﾟ体", 30)
-        self.img = self.fonto.render("スコア",score,color)
+        self.score = 0
+        self.img = self.fonto.render(f"スコア:{self.score}",self.score,color)
         self.rct = self.img.get_rect()
         self.rct.center = 100,HEIGHT-50
     def update(self, screen: pg.Surface):
-        self.img = self.fonto.render("スコア",0,(0,0,255))
+        self.img = self.fonto.render(f"スコア:{self.score}",self.score,(0,0,255))
         screen.blit(self.img,self.rct)
+    
 
 
 class Bomb:
@@ -154,7 +156,7 @@ def main():
     bg_img = pg.image.load("fig/pg_bg.jpg")
     bird = Bird((300, 200))
     bomb = Bomb((255, 0, 0), 10)
-    score = Score((255,0,0),0)  
+    score = Score((255,0,0))  
     beam = None  # ゲーム初期化時にはビームは存在しない
     clock = pg.time.Clock()
     tmr = 0
@@ -166,17 +168,17 @@ def main():
                  # スペースキー押下でBeamクラスのインスタンス生成
                 beam = Beam(bird)            
         screen.blit(bg_img, [0, 0])
-        
-        if bird.rct.colliderect(bomb.rct):
-            # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
-            fonto = pg.font.Font(None, 80)
-            txt = fonto.render("Game Over", True, (255, 0, 0))
-            screen.blit(txt, [WIDTH//2-150, HEIGHT//2])
-            bird.change_img(8, screen)
-            pg.display.update()
-            time.sleep(1)
-            return
-        
+        if bomb is not None:
+            if bird.rct.colliderect(bomb.rct):
+                # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
+                fonto = pg.font.Font(None, 80)
+                txt = fonto.render("Game Over", True, (255, 0, 0))
+                screen.blit(txt, [WIDTH//2-150, HEIGHT//2])
+                bird.change_img(8, screen)
+                pg.display.update()
+                time.sleep(1)
+                return
+        score.update(screen)
         if bomb is not None:
             if beam is not None:
                 if bird.rct.colliderect(bomb.rct):
@@ -188,9 +190,10 @@ def main():
             if beam is not None:
                 if beam.rct.colliderect(bomb.rct):
                     bird.change_img(6,screen)
-                    
-                    
+                    score.score += 1
                     beam,bomb = None,None
+                    pg.display.update()
+
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
         if bomb is not None:
